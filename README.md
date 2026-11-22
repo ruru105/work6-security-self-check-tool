@@ -20,6 +20,7 @@ bandit・pip-audit・detect-secrets という、信頼されているOSSの静�
 - [動作環境](#動作環境)
 - [インストール](#インストール)
 - [使い方](#使い方)
+- [作品7と合わせて1コマンドで使う](#作品7と合わせて1コマンドで使う任意)
 - [自動テスト](#自動テスト)
 - [現在の制限](#現在の制限)
 - [ライセンス](#ライセンス)
@@ -142,6 +143,25 @@ python security_check.py sample_project
 ```bash
 python security_check.py my_project -o my_project_report.xlsx
 ```
+
+---
+
+## 作品7と合わせて1コマンドで使う(任意)
+
+作品7(依存ライブラリ・ライセンス監査ツール、[work7-license-audit-tool](https://github.com/ruru105/work7-license-audit-tool))と、このリポジトリを同じ親フォルダに並べてクローンしておくと、作品7側の `run_all_checks.py` で、セキュリティチェック(このツール)とライセンス監査を1コマンドでまとめて実行できます。コード自体を1つに統合しているわけではなく、それぞれ独立したツール・独立したExcelレポートのままです。
+
+```
+ドキュメント\GitHub\
+  work6-security-self-check-tool\   ← 作品6(このリポジトリ)
+  work7-license-audit-tool\         ← 作品7
+```
+
+```bash
+cd work7-license-audit-tool
+python run_all_checks.py <検査したいプロジェクトのフォルダ>
+```
+
+このリポジトリのコードは変更不要です。作品7は、このツールが見つからない場合はライセンス監査だけを実行します。
 
 ---
 
