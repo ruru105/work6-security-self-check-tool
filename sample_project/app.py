@@ -3,7 +3,6 @@
 デモ用のサンプルコードです。意図的によくある問題を含めています。
 「▶ サンプルで試す」のときに使います。実際のサービスには使わないでください。
 """
-import hashlib
 import os
 import sqlite3
 import subprocess
@@ -25,9 +24,7 @@ def run_backup(filename):
     subprocess.call("tar -cf backup.tar " + filename, shell=True)
 
 
-def hash_password(password):
-    # 4) 弱いハッシュ関数をパスワードに使用(bandit B303/324)
-    return hashlib.md5(password.encode()).hexdigest()
+# 4) パスワード保管の注意点はREADMEを参照。ここでは実装しない。
 
 
 def load_config(path):
