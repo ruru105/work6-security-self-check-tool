@@ -167,8 +167,8 @@ def run_pip_audit(target: str) -> tuple:
             return [], None
         try:
             lines = requirements_from_pyproject(pyproject)
-        except Exception as e:  # tomlの書式エラーなど
-            msg = f"pyproject.toml を読み取れませんでした({e})"
+        except Exception:  # tomlの書式エラーなど
+            msg = "pyproject.toml の形式と読み取り権限を確認してください"
             print(f"警告: {msg}")
             return [], msg
         if not lines:
@@ -275,40 +275,40 @@ def run_detect_secrets(target: str) -> tuple:
 
 
 def build_report(target: str, out_path: str):
-    print(f"検査対象: {target}")
+    print("検査を開始します")
     errors = []
 
     print("bandit (コードの危険なパターン) を実行中...")
     findings, err = run_bandit(target)
     if err:
-        errors.append(("bandit", err))
+        errors.append(("bandit", "検査未完了。ツールの導入状況、設定、入力形式を確認してください。"))
     print(f"  → {len(findings)} 件")
 
     print("pip-audit (依存ライブラリの既知脆弱性) を実行中...")
     pa, err = run_pip_audit(target)
     if err:
-        errors.append(("pip-audit", err))
+        errors.append(("pip-audit", "検査未完了。ツールの導入状況、設定、入力形式を確認してください。"))
     findings += pa
     print(f"  → {len(pa)} 件")
 
     print("detect-secrets (秘密情報の直書き) を実行中...")
     ds, err = run_detect_secrets(target)
     if err:
-        errors.append(("detect-secrets", err))
+        errors.append(("detect-secrets", "検査未完了。ツールの導入状況、設定、入力形式を確認してください。"))
     findings += ds
     print(f"  → {len(ds)} 件")
 
     if errors:
         print("\n⚠ 以下のチェックは実行できませんでした:")
-        for tool, msg in errors:
-            print(f"  - {tool}: {msg}")
+        for tool, _ in errors:
+            print(f"  - {tool}: 検査未完了")
 
     wb = Workbook()
     _write_summary_sheet(wb, target, findings, errors)
     _write_findings_sheet(wb, findings, errors)
     _write_checklist_sheet(wb)
     wb.save(out_path)
-    print(f"\nレポートを作成しました: {out_path}")
+    print("\nレポートを作成しました")
 
 
 def _write_summary_sheet(wb, target, findings, errors=None):
@@ -426,7 +426,7 @@ def main():
     args = parser.parse_args()
 
     if not Path(args.target).is_dir():
-        print(f"エラー: フォルダが見つかりません: {args.target}")
+        print("エラー: 検査対象フォルダが見つかりません")
         sys.exit(1)
 
     build_report(args.target, args.output)
