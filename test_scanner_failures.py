@@ -116,3 +116,31 @@ def test_report_marks_failed_checks_as_incomplete(monkeypatch, tmp_path):
     details = str(workbook["自動チェック結果"]["E2"].value)
     assert "未完了" in details
     assert "見つかりませんでした" not in details
+
+
+def test_private_errors_stay_out_of_console_and_report(monkeypatch, tmp_path, capsys):
+    import security_check as sc
+    from openpyxl import load_workbook
+    marker = "PRIVATE_DIAGNOSTIC_EXAMPLE"
+    for name in ("run_bandit", "run_pip_audit", "run_detect_secrets"):
+        monkeypatch.setattr(sc, name, lambda target: ([], marker))
+    out = tmp_path / "report.xlsx"
+    sc.build_report(str(tmp_path), str(out))
+    console = capsys.readouterr()
+    assert marker not in console.out + console.err
+    book = load_workbook(out)
+    text = " ".join(str(c.value) for sheet in book for row in sheet for c in row)
+    assert marker not in text
+    assert "検査未完了" in text and "検査未完了" in console.out
+
+
+def test_private_config_error(monkeypatch, tmp_path, capsys):
+    import security_check as sc
+    (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")
+
+    def invalid(path):
+        raise ValueError("PRIVATE_CONFIG_ERROR")
+
+    monkeypatch.setattr(sc, "requirements_from_pyproject", invalid)
+    _, message = sc.run_pip_audit(str(tmp_path))
+    assert message and "PRIVATE_CONFIG_ERROR" not in message + capsys.readouterr().out
